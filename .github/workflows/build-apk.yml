@@ -20,6 +20,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
+
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v3
         with:
@@ -46,7 +52,7 @@ jobs:
             exit 1
           fi
 
-          # Create build.gradle
+          # Create app/build.gradle
           printf "apply plugin: 'com.android.application'\n\nandroid {\n    namespace 'com.nidhi.universe'\n    compileSdk 34\n\n    defaultConfig {\n        applicationId \"com.nidhi.universe\"\n        minSdk 24\n        targetSdk 34\n        versionCode 1\n        versionName \"1.0\"\n    }\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n}\n" > app/build.gradle
 
           # Create AndroidManifest.xml
@@ -63,13 +69,15 @@ jobs:
 
           # Create settings and root build.gradle
           printf "include ':app'\n" > settings.gradle
-          printf "buildscript {\n    repositories {\n        google()\n        mavenCentral()\n    }\n    dependencies {\n        classpath 'com.android.tools.build:gradle:8.5.0'\n    }\n}\n" > build.gradle
+          
+          # UPGRADED AGP version to 8.6.0
+          printf "buildscript {\n    repositories {\n        google()\n        mavenCentral()\n    }\n    dependencies {\n        classpath 'com.android.tools.build:gradle:8.6.0'\n    }\n}\n" > build.gradle
 
           echo "--- Final structure ---"
           find app -type f | sort
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: gradle assembleDebug --no-daemon --stacktrace --info
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Nidhi-Universe.apk
